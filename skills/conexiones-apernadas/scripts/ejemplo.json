@@ -1,0 +1,9 @@
+{
+  "nombre": "Diagonal 2L102x102x9,5 a cartela de 12 mm",
+  "Pu": 300,
+  "dc_max": 0.9,
+  "perno": {"d": "M20", "grado": "A325N"},
+  "miembro": {"tipo": "angulo", "cantidad": 2, "ala_conectada": 102, "ala_libre": 102, "t": 9.5, "Fy": 250, "Fu": 400},
+  "lineas": [{"y": 63.5, "x": [40, 115, 190]}],
+  "cartela": {"t": 12, "Fy": 250, "Fu": 400, "borde_fuerza": 40, "borde_lateral": [70, 70]}
+}

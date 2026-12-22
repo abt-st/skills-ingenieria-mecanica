@@ -1,6 +1,6 @@
 # Skills de ingeniería mecánica
 
-Skills para Claude Code: modelado en Fusion 360 de piezas mecanizadas, cálculo de elementos de máquinas, tolerancias, fabricabilidad y revisión de planos.
+Skills para Claude Code: modelado en Fusion 360 de piezas mecanizadas, cálculo de elementos de máquinas, conexiones apernadas, tolerancias, fabricabilidad y revisión de planos.
 
 ## Instalación
 
@@ -25,6 +25,7 @@ npx skills add abt-st/skills-ingenieria-mecanica
 | Skill | Uso | Origen |
 |---|---|---|
 | `fusion360-mecanizado` | Modelar en Fusion 360 piezas para fresado, torneado y taladrado | Adaptación propia, en español |
+| `conexiones-apernadas` | Gramiles y verificación de conexiones apernadas en tracción (AISC 360-22 LRFD) | Propia, en español |
 | `machine-element-sizing` | Pernos, ejes, rodamientos, resortes, soldaduras y engranajes | BaratiLab |
 | `tolerance-stackup` | Cadenas de tolerancias: peor caso, RSS y Monte Carlo | BaratiLab |
 | `dfm-review` | Fabricabilidad de una pieza | BaratiLab |
@@ -39,6 +40,7 @@ npx skills add abt-st/skills-ingenieria-mecanica
 
 - «Diseña en Fusion un soporte mecanizado en acero para un rodamiento 6205».
 - «Dimensiona cuatro pernos 8.8 para una carga de tracción de 24 kN».
+- «Verifica la conexión de una diagonal 2L4x4x3/8 con tres pernos M20 a una cartela de 12 mm, Pu = 300 kN».
 - «Revisa si esta pieza se puede fabricar en una fresadora de 3 ejes».
 
 ## Límites

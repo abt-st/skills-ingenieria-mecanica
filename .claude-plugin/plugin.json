@@ -1,7 +1,7 @@
 {
   "name": "ingenieria-mecanica",
-  "version": "1.0.0",
-  "description": "Skills de ingeniería mecánica: modelado en Fusion 360 para mecanizado, cálculo de elementos de máquinas, tolerancias, fabricabilidad y revisión de planos.",
+  "version": "1.1.0",
+  "description": "Skills de ingeniería mecánica: modelado en Fusion 360 para mecanizado, cálculo de elementos de máquinas, conexiones apernadas, tolerancias, fabricabilidad y revisión de planos.",
   "author": { "name": "abt-st", "url": "https://github.com/abt-st" },
   "repository": "https://github.com/abt-st/skills-ingenieria-mecanica",
   "license": "MIT"
