@@ -1,6 +1,6 @@
 # Skills de ingeniería mecánica
 
-Skills para Claude Code: modelado en Fusion 360 de piezas mecanizadas, cálculo de elementos de máquinas, conexiones apernadas, tolerancias, fabricabilidad y revisión de planos.
+Skills para Claude Code: modelado en Fusion 360 de piezas mecanizadas y estructuras de acero, cálculo de elementos de máquinas, conexiones apernadas, tolerancias, fabricabilidad y revisión de planos.
 
 ## Instalación
 
@@ -25,6 +25,7 @@ npx skills add abt-st/skills-ingenieria-mecanica
 | Skill | Uso | Origen |
 |---|---|---|
 | `fusion360-mecanizado` | Modelar en Fusion 360 piezas para fresado, torneado y taladrado | Adaptación propia, en español |
+| `fusion360-estructuras` | Modelar estructuras de acero en Fusion 360 desde un archivo de datos: marcas, lista de materiales, masa e interferencias | Propia, en español |
 | `conexiones-apernadas` | Gramiles y verificación de conexiones apernadas en tracción (AISC 360-22 LRFD) | Propia, en español |
 | `machine-element-sizing` | Pernos, ejes, rodamientos, resortes, soldaduras y engranajes | BaratiLab |
 | `tolerance-stackup` | Cadenas de tolerancias: peor caso, RSS y Monte Carlo | BaratiLab |
@@ -34,11 +35,12 @@ npx skills add abt-st/skills-ingenieria-mecanica
 ## Requisitos
 
 - Python 3. `tolerance-stackup` necesita `numpy` y `matplotlib`: `pip install numpy matplotlib`.
-- Para `fusion360-mecanizado`: Fusion 360 abierto, con *Preferencias → General → API → Fusion MCP Server* activado y el conector configurado en Claude Code.
+- Para `fusion360-mecanizado` y `fusion360-estructuras`: Fusion 360 abierto, con *Preferencias → General → API → Fusion MCP Server* activado y el conector configurado en Claude Code.
 
 ## Ejemplos
 
 - «Diseña en Fusion un soporte mecanizado en acero para un rodamiento 6205».
+- «Modela en Fusion un marco arriostrado de 3,2 x 3 m con columnas HSS y viga W200, y dame la lista de materiales».
 - «Dimensiona cuatro pernos 8.8 para una carga de tracción de 24 kN».
 - «Verifica la conexión de una diagonal 2L4x4x3/8 con tres pernos M20 a una cartela de 12 mm, Pu = 300 kN».
 - «Revisa si esta pieza se puede fabricar en una fresadora de 3 ejes».

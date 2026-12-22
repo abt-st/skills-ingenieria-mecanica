@@ -5,7 +5,7 @@
   "plugins": [
     {
       "name": "ingenieria-mecanica",
-      "description": "Fusion 360 para mecanizado, elementos de máquinas, conexiones apernadas, tolerancias, DFM y revisión de planos.",
+      "description": "Fusion 360 para mecanizado y estructuras, elementos de máquinas, conexiones apernadas, tolerancias, DFM y revisión de planos.",
       "source": "./"
     }
   ]
