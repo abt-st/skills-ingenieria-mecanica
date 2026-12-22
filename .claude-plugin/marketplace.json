@@ -1,0 +1,12 @@
+{
+  "name": "ingenieria-mecanica",
+  "description": "Skills de ingeniería mecánica para Claude Code",
+  "owner": { "name": "abt-st", "url": "https://github.com/abt-st" },
+  "plugins": [
+    {
+      "name": "ingenieria-mecanica",
+      "description": "Fusion 360 para mecanizado, elementos de máquinas, tolerancias, DFM y revisión de planos.",
+      "source": "./"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+# Skills de ingeniería mecánica
+
+Skills para Claude Code: modelado en Fusion 360 de piezas mecanizadas, cálculo de elementos de máquinas, tolerancias, fabricabilidad y revisión de planos.
+
+## Instalación
+
+En Claude Code, como dos mensajes separados:
+
+```
+/plugin marketplace add abt-st/skills-ingenieria-mecanica
+```
+
+```
+/plugin install ingenieria-mecanica@ingenieria-mecanica
+```
+
+Con Node.js, para otros agentes compatibles:
+
+```bash
+npx skills add abt-st/skills-ingenieria-mecanica
+```
+
+## Skills
+
+| Skill | Uso | Origen |
+|---|---|---|
+| `fusion360-mecanizado` | Modelar en Fusion 360 piezas para fresado, torneado y taladrado | Adaptación propia, en español |
+| `machine-element-sizing` | Pernos, ejes, rodamientos, resortes, soldaduras y engranajes | BaratiLab |
+| `tolerance-stackup` | Cadenas de tolerancias: peor caso, RSS y Monte Carlo | BaratiLab |
+| `dfm-review` | Fabricabilidad de una pieza | BaratiLab |
+| `drawing-gdt-review` | Revisión de planos y GD&T | BaratiLab |
+
+## Requisitos
+
+- Python 3. `tolerance-stackup` necesita `numpy` y `matplotlib`: `pip install numpy matplotlib`.
+- Para `fusion360-mecanizado`: Fusion 360 abierto, con *Preferencias → General → API → Fusion MCP Server* activado y el conector configurado en Claude Code.
+
+## Ejemplos
+
+- «Diseña en Fusion un soporte mecanizado en acero para un rodamiento 6205».
+- «Dimensiona cuatro pernos 8.8 para una carga de tracción de 24 kN».
+- «Revisa si esta pieza se puede fabricar en una fresadora de 3 ejes».
+
+## Límites
+
+Los valores son orientativos. Los resultados no reemplazan las normas aplicables ni la revisión de un profesional competente.
+
+## Créditos y licencia
+
+MIT. Cada carpeta de `skills/` incluye los avisos de sus autores.
+
+- [BaratiLab/mechanical-engineering-skills](https://github.com/BaratiLab/mechanical-engineering-skills): cuatro skills incluidas sin cambios en su contenido, y parte de las reglas de mecanizado.
+- [marullialessandro-svg/fusion360-skill-italiano](https://github.com/marullialessandro-svg/fusion360-skill-italiano) y [rahayesj/ClaudeFusion360MCP](https://github.com/rahayesj/ClaudeFusion360MCP): base de `fusion360-mecanizado`.
