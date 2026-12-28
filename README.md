@@ -1,6 +1,6 @@
 # Skills de ingeniería mecánica
 
-Skills para Claude Code: modelado en Fusion 360 de piezas mecanizadas y estructuras de acero, inserción de piezas de catálogo, cálculo de elementos de máquinas, conexiones apernadas, tolerancias, fabricabilidad y revisión de planos.
+Skills para Claude Code: modelado en Fusion 360 de piezas mecanizadas y estructuras de acero, inserción de piezas de catálogo, cálculo de elementos de máquinas, elementos finitos, conexiones apernadas, memorias de cálculo, tolerancias, fabricabilidad y revisión de planos.
 
 ## Instalación
 
@@ -29,6 +29,8 @@ npx skills add abt-st/skills-ingenieria-mecanica
 | `3dfindit-fusion` | Buscar piezas de catálogo en 3Dfindit e insertar su STEP en Fusion 360; la descarga la hace el usuario | Propia, en español |
 | `conexiones-apernadas` | Gramiles y verificación de conexiones apernadas en tracción (AISC 360-22 LRFD) | Propia, en español |
 | `machine-element-sizing` | Pernos, ejes, rodamientos, resortes, soldaduras y engranajes | BaratiLab |
+| `quick-fea` | Elementos finitos de una pieza STEP: tensiones, deformación y frecuencias naturales | BaratiLab |
+| `engineering-calc-report` | Memorias de cálculo con fuentes, supuestos y control de unidades | BaratiLab |
 | `tolerance-stackup` | Cadenas de tolerancias: peor caso, RSS y Monte Carlo | BaratiLab |
 | `dfm-review` | Fabricabilidad de una pieza | BaratiLab |
 | `drawing-gdt-review` | Revisión de planos y GD&T | BaratiLab |
@@ -36,6 +38,7 @@ npx skills add abt-st/skills-ingenieria-mecanica
 ## Requisitos
 
 - Python 3. `tolerance-stackup` necesita `numpy` y `matplotlib`: `pip install numpy matplotlib`.
+- Para `quick-fea`: `pip install gmsh scikit-fem matplotlib`. Para `engineering-calc-report`: `pip install pint`.
 - Para `fusion360-mecanizado`, `fusion360-estructuras` y `3dfindit-fusion`: Fusion 360 abierto, con *Preferencias → General → API → Fusion MCP Server* activado y el conector configurado en Claude Code.
 - Para `3dfindit-fusion`: cuenta gratuita en [3Dfindit](https://www.3dfindit.com/en/). La skill no automatiza búsquedas ni descargas en el sitio, porque sus [términos de uso](https://www.cadenas.com/terms-of-use/) lo prohíben.
 
@@ -46,15 +49,20 @@ npx skills add abt-st/skills-ingenieria-mecanica
 - «Agrega a Fusion un rodamiento lineal SC12UU de catálogo».
 - «Dimensiona cuatro pernos 8.8 para una carga de tracción de 24 kN».
 - «Verifica la conexión de una diagonal 2L4x4x3/8 con tres pernos M20 a una cartela de 12 mm, Pu = 300 kN».
+- «Calcula la tensión y la deformación de este soporte.step con 500 N en el extremo».
+- «Prepara la memoria de cálculo de esta conexión».
 - «Revisa si esta pieza se puede fabricar en una fresadora de 3 ejes».
 
 ## Límites
 
 Los valores son orientativos. Los resultados no reemplazan las normas aplicables ni la revisión de un profesional competente.
 
+- `quick-fea` analiza un solo cuerpo, en régimen elástico lineal: sin contacto, precarga de pernos ni plasticidad. Con varios cuerpos en contacto el resultado no es válido; descartarlo si `equilibrium_error_pct` supera 1 %.
+- `engineering-calc-report` informa margen de seguridad y `conexiones-apernadas` trabaja en LRFD: indicar en la memoria el criterio de cada verificación.
+
 ## Créditos y licencia
 
 MIT. Cada carpeta de `skills/` incluye los avisos de sus autores.
 
-- [BaratiLab/mechanical-engineering-skills](https://github.com/BaratiLab/mechanical-engineering-skills): cuatro skills incluidas sin cambios en su contenido, y parte de las reglas de mecanizado.
+- [BaratiLab/mechanical-engineering-skills](https://github.com/BaratiLab/mechanical-engineering-skills): seis skills incluidas sin cambios en su contenido, y parte de las reglas de mecanizado.
 - [marullialessandro-svg/fusion360-skill-italiano](https://github.com/marullialessandro-svg/fusion360-skill-italiano) y [rahayesj/ClaudeFusion360MCP](https://github.com/rahayesj/ClaudeFusion360MCP): base de `fusion360-mecanizado`.
