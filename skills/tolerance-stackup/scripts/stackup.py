@@ -3,7 +3,8 @@
 
 Input CSV columns: name,nominal,plus,minus,direction[,dist][,cpk]
   direction: +1 or -1 (sense of the dimension around the loop)
-  plus/minus: positive numbers (e.g. 0.05,0.05 for +/-0.05)
+  plus/minus: positive numbers (e.g. 0.05,0.05 for +/-0.05). If both deviations have the
+              same sign, shift the nominal: 25 -0.020/-0.041 -> 24.980,0,0.021
   dist: normal (default) | uniform | triangular
   cpk:  process capability for normal dists (default 1.0 -> tol = 3 sigma)
 
@@ -15,19 +16,29 @@ import argparse
 import csv
 import json
 import math
+import sys
 
 import numpy as np
+
+DISTS = ("normal", "uniform", "triangular")
 
 
 def load(path):
     rows = []
     with open(path) as f:
         for r in csv.DictReader(f):
+            plus, minus = float(r["plus"]), float(r["minus"])
+            if not (plus >= 0 and minus >= 0):
+                sys.exit(f"{r['name']}: plus/minus must be positive numbers. If both deviations have the "
+                         "same sign, shift the nominal (25 -0.020/-0.041 -> 24.980,0,0.021)")
+            dist = (r.get("dist") or "normal").strip().lower()
+            if dist not in DISTS:
+                sys.exit(f"{r['name']}: unknown dist '{dist}'; use {', '.join(DISTS)}")
             rows.append(dict(
                 name=r["name"], nominal=float(r["nominal"]),
-                plus=abs(float(r["plus"])), minus=abs(float(r["minus"])),
+                plus=plus, minus=minus,
                 direction=float(r["direction"]),
-                dist=(r.get("dist") or "normal").strip(),
+                dist=dist,
                 cpk=float(r.get("cpk") or 1.0)))
     return rows
 

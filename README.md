@@ -28,12 +28,12 @@ npx skills add abt-st/skills-ingenieria-mecanica
 | `fusion360-estructuras` | Modelar estructuras de acero en Fusion 360 desde un archivo de datos: marcas, lista de materiales, masa e interferencias | Propia, en español |
 | `3dfindit-fusion` | Buscar piezas de catálogo en 3Dfindit e insertar su STEP en Fusion 360; la descarga la hace el usuario | Propia, en español |
 | `conexiones-apernadas` | Gramiles y verificación de conexiones apernadas en tracción (AISC 360-22 LRFD) | Propia, en español |
-| `machine-element-sizing` | Pernos, ejes, rodamientos, resortes, soldaduras y engranajes | BaratiLab |
-| `quick-fea` | Elementos finitos de una pieza STEP: tensiones, deformación y frecuencias naturales | BaratiLab |
-| `engineering-calc-report` | Memorias de cálculo con fuentes, supuestos y control de unidades | BaratiLab |
-| `tolerance-stackup` | Cadenas de tolerancias: peor caso, RSS y Monte Carlo | BaratiLab |
+| `machine-element-sizing` | Pernos, ejes, rodamientos, resortes, soldaduras y engranajes | BaratiLab, con correcciones |
+| `quick-fea` | Elementos finitos de una pieza STEP: tensiones, deformación y frecuencias naturales | BaratiLab, con correcciones |
+| `engineering-calc-report` | Memorias de cálculo con fuentes, supuestos y control de unidades | BaratiLab, con correcciones |
+| `tolerance-stackup` | Cadenas de tolerancias: peor caso, RSS y Monte Carlo | BaratiLab, con correcciones |
 | `dfm-review` | Fabricabilidad de una pieza | BaratiLab |
-| `drawing-gdt-review` | Revisión de planos y GD&T | BaratiLab |
+| `drawing-gdt-review` | Revisión de planos y GD&T | BaratiLab, con correcciones |
 
 ## Requisitos
 
@@ -64,5 +64,10 @@ Los valores son orientativos. Los resultados no reemplazan las normas aplicables
 
 MIT. Cada carpeta de `skills/` incluye los avisos de sus autores.
 
-- [BaratiLab/mechanical-engineering-skills](https://github.com/BaratiLab/mechanical-engineering-skills): seis skills incluidas sin cambios en su contenido, y parte de las reglas de mecanizado.
+- [BaratiLab/mechanical-engineering-skills](https://github.com/BaratiLab/mechanical-engineering-skills): seis skills y parte de las reglas de mecanizado. `dfm-review` se incluye sin cambios; las otras cinco tienen estas correcciones:
+  - `quick-fea`: el margen usa la tensión máxima convergida, no el percentil 99; `--exclude` aparta una singularidad justificada.
+  - `machine-element-sizing`: la carga axial en rodamientos exige `--X` y `--Y`; `--Se-prime` para ejes no ferrosos; factores de acabado superficial de Shigley, 11.ª edición.
+  - `tolerance-stackup`: rechaza desviaciones negativas y distribuciones desconocidas.
+  - `engineering-calc-report`: escribe la memoria en UTF-8 también en Windows.
+  - `drawing-gdt-review`: tolerancias generales según ISO 2768:2026 e ISO 22081.
 - [marullialessandro-svg/fusion360-skill-italiano](https://github.com/marullialessandro-svg/fusion360-skill-italiano) y [rahayesj/ClaudeFusion360MCP](https://github.com/rahayesj/ClaudeFusion360MCP): base de `fusion360-mecanizado`.

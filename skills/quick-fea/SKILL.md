@@ -18,11 +18,12 @@ Setup: `pip install gmsh scikit-fem matplotlib`. On headless Linux, gmsh also ne
    python scripts/fea.py part.step --E 69000 --nu 0.33 --rho 2.7e-9 --fix "x[0] < 1e-3" --modes 6 --out modal
    ```
    Face selection uses expressions on facet midpoints, for example `np.abs(x[2]-10)<1e-3`, or `(x[0]**2+x[1]**2) < 6.1**2` for a bolt hole.
-5. **Convergence.** Re-run with `--size` halved. A result is converged when max displacement changes by less than 2% and the 99th-percentile von Mises stress by less than 5%. Max von Mises at a sharp re-entrant corner is a singularity: it never converges. Report the stress at a small distance from the corner, or add the real fillet.
+5. **Convergence.** Re-run with `--size` halved. A result is converged when max displacement changes by less than 2% and `max_von_mises_MPa` by less than 5%. Never use a percentile of the elements as the design stress: it hides local peaks and drops as the mesh is refined.
+   If the peak keeps growing, look at `max_vm_element_centroid`. Only a sharp re-entrant corner or the edge of a fixed or loaded face can be a singularity; the peak at a hole or fillet is real. For a singularity, model the real fillet, or re-run both meshes with `--exclude "<region>"` (for example `"x[0] < 5"`) kept as small as possible, and converge on `outside_exclude.max_von_mises_MPa`. Report the excluded region and why, and check it separately with a hand calculation and Kt.
 6. **Check:**
    - `equilibrium_error_pct` < 1%;
    - FEA agrees with the hand calculation within about 15% for the nominal region, or you can explain why it differs;
-   - margin = σy / σ_vm(p99) − 1, reported against the user's target safety factor;
+   - margin = σy / σ_vm(converged peak from step 5) − 1, reported against the user's target safety factor;
    - deflection small compared with thickness. If not, linear theory doesn't apply; say so.
 7. **Report**: idealization sketch (text), mesh table, results with the convergence column, hand-calc comparison, contour image `run1_vm.png`, margin, and recommendations.
 

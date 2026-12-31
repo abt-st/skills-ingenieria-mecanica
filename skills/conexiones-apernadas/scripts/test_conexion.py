@@ -148,6 +148,14 @@ class Gramil(unittest.TestCase):
             self.assertEqual(cod, 2)
             self.assertIn(texto, sal)
 
+    def test_ala_metrica_no_pasa_por_pulgadas(self):
+        for ala in (45, 50, 75, 100, 150):
+            with self.subTest(ala=ala), self.assertRaises(c.ErrorDatos):
+                c.gramil("AISC", ala, 1)
+        for ala, g in ((51, 1.125), (64, 1.375), (76, 1.75), (89, 2), (127, 3), (203, 4.5)):
+            with self.subTest(ala=ala):
+                self.assertAlmostEqual(c.gramil("AISC", ala, 1)[0][0], g * P)
+
     def test_tabla_externa(self):
         # Valores ficticios: solo prueban la lectura del archivo.
         with tempfile.TemporaryDirectory() as t:

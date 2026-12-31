@@ -2,7 +2,9 @@
 
 ## Title block & notes
 - [ ] Part number, revision, title, material (with spec/condition), finish/coating, scale, units, projection symbol
-- [ ] General tolerance note (ISO 2768-mK or a block-tolerance table)
+- [ ] General tolerance note: ISO 2768:2026 with a class (sizes only) plus ISO 22081 with value and datums (geometry), or a block-tolerance table
+- [ ] ISO 2768-mK on a new drawing is a finding: both 1989 parts are withdrawn (part 2 in 2021, part 1 in 2026). On a legacy drawing, read it against the 1989 editions
+- [ ] With ISO 2768:2026, distances (hole positions, steps) carry their own tolerance; the standard does not cover them
 - [ ] Standard note (ASME Y14.5-2018 / ISO 8015)
 - [ ] Edge-break, deburr, and surface-finish defaults (Ra)
 - [ ] Heat treatment / hardness, with the test location if relevant

@@ -24,7 +24,7 @@ Responder en español, en mm, kN y MPa.
    python scripts/conexion.py gramil --sistema AISC --ala 102 --perno M20
    python scripts/conexion.py gramil --sistema ICHA --ala 100 --tabla gramiles_icha.json --perno M16
    ```
-   El script usa los valores tabulados; no interpola. El formato de la tabla ICHA está en `references/detallamiento.md`.
+   El script usa los valores tabulados; no interpola. Con `--sistema AISC` rechaza alas métricas, salvo 25 y 35 mm, que coinciden con 1" y 1⅜": en esas, confirmar el origen del perfil. El formato de la tabla ICHA está en `references/detallamiento.md`.
 2. **Predimensionar.** n ≥ Pu / φRn por perno, con al menos 2 por línea. Paso 3d redondeado (75 mm en M20) y borde de 1,5d a 2d.
 3. **Escribir el JSON** a partir de `scripts/ejemplo.json` y calcular:
    ```bash

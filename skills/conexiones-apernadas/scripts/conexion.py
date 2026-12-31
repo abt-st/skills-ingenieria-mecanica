@@ -382,7 +382,8 @@ def gramil(sistema, ala, n_lineas, tabla=None):
     if sistema == "AISC":
         if tabla:
             raise ErrorDatos("--tabla solo se usa con --sistema ICHA")
-        nom = next((k for k in GRAMIL_AISC if abs(k * PULG - ala) <= 1), None)
+        # 0,5 mm admite el redondeo al milímetro (102 = 4") y rechaza alas métricas como 50 o 45
+        nom = next((k for k in GRAMIL_AISC if abs(k * PULG - ala) <= 0.5), None)
         if nom is None:
             raise ErrorDatos(f"ala de {ala:g} mm: no corresponde a un ángulo en pulgadas de la tabla 1-7A. "
                              "Si el perfil es nacional, usar --sistema ICHA con su tabla")

@@ -25,10 +25,10 @@ METRIC_COARSE_AT = {  # tensile stress area, mm^2
     "M12": 84.3, "M14": 115, "M16": 157, "M20": 245, "M24": 353, "M30": 561,
     "M36": 817,
 }
-SURFACE_FACTOR = {  # ka = a * Sut^b (Sut in MPa)
-    "ground": (1.58, -0.085), "machined": (4.51, -0.265),
-    "cold-drawn": (4.51, -0.265), "hot-rolled": (57.7, -0.718),
-    "forged": (272.0, -0.995),
+SURFACE_FACTOR = {  # ka = a * Sut^b (Sut in MPa), Shigley 11th ed. table 6-2 (10th ed. differs)
+    "ground": (1.38, -0.067), "machined": (3.04, -0.217),
+    "cold-drawn": (3.04, -0.217), "hot-rolled": (38.6, -0.650),
+    "forged": (54.9, -0.758),
 }
 RELIABILITY_KE = {0.5: 1.0, 0.9: 0.897, 0.95: 0.868, 0.99: 0.814,
                   0.999: 0.753, 0.9999: 0.702}
@@ -95,8 +95,9 @@ def bolt(a):
 
 
 # ---------------------------------------------------------------- shaft
-def marin_Se(Sut, d, surface, reliability, kc=1.0, kd=1.0):
-    Se_prime = 0.5 * Sut if Sut <= 1400 else 700.0
+def marin_Se(Sut, d, surface, reliability, kc=1.0, kd=1.0, Se_prime=None):
+    if Se_prime is None:  # steels only
+        Se_prime = 0.5 * Sut if Sut <= 1400 else 700.0
     aa, bb = SURFACE_FACTOR[surface]
     ka = aa * Sut ** bb
     if d <= 2.79:
@@ -113,7 +114,7 @@ def marin_Se(Sut, d, surface, reliability, kc=1.0, kd=1.0):
 def shaft(a):
     d = a.d_guess
     for _ in range(50):
-        Se, marin = marin_Se(a.Sut, d, a.surface, a.reliability)
+        Se, marin = marin_Se(a.Sut, d, a.surface, a.reliability, Se_prime=a.Se_prime)
         A = math.sqrt(4 * (a.Kf * a.Ma) ** 2 + 3 * (a.Kfs * a.Ta) ** 2)
         B = math.sqrt(4 * (a.Kf * a.Mm) ** 2 + 3 * (a.Kfs * a.Tm) ** 2)
         d_new = (16 * a.n / math.pi * (A / Se + B / a.Sut)) ** (1 / 3)
@@ -137,6 +138,10 @@ def shaft(a):
 # ---------------------------------------------------------------- bearing
 def bearing(a):
     exp = 3.0 if a.type == "ball" else 10 / 3
+    if a.P is None and a.Fa and (a.X is None or a.Y is None):
+        sys.exit("axial load requires --X and --Y from the bearing catalog (use --X 1 --Y 0 only if Fa/Fr <= e)")
+    a.X = 1.0 if a.X is None else a.X
+    a.Y = 0.0 if a.Y is None else a.Y
     P = a.P if a.P is not None else a.X * a.Fr + a.Y * a.Fa
     P *= a.af  # application factor
     a1 = ISO281_A1[a.reliability]
@@ -250,6 +255,9 @@ def main():
     s.add_argument("--Kfs", type=float, default=1.0)
     s.add_argument("--Sut", type=float, required=True)
     s.add_argument("--Sy", type=float, required=True)
+    s.add_argument("--Se-prime", dest="Se_prime", type=float,
+                   help="specimen fatigue strength at the design life, MPa; required for "
+                        "non-ferrous alloys (default: 0.5*Sut, steels only)")
     s.add_argument("--surface", default="machined", choices=SURFACE_FACTOR)
     s.add_argument("--reliability", type=float, default=0.99, choices=RELIABILITY_KE)
     s.add_argument("--n", type=float, default=1.5)
@@ -261,8 +269,8 @@ def main():
     br.add_argument("--P", type=float, help="equivalent load N (else from Fr/Fa/X/Y)")
     br.add_argument("--Fr", type=float, default=0.0)
     br.add_argument("--Fa", type=float, default=0.0)
-    br.add_argument("--X", type=float, default=1.0)
-    br.add_argument("--Y", type=float, default=0.0)
+    br.add_argument("--X", type=float, help="radial factor; required with --Fa (default 1)")
+    br.add_argument("--Y", type=float, help="axial factor; required with --Fa (default 0)")
     br.add_argument("--af", type=float, default=1.0, help="application factor")
     br.add_argument("--C", type=float, help="catalog dynamic rating N")
     br.add_argument("--rpm", type=float, required=True)

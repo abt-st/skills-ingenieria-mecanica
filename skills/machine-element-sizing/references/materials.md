@@ -15,4 +15,4 @@
 | Ti-6Al-4V | annealed | 900 | 830 | 114 | |
 | Gray cast iron | ASTM 30 | 214 | — | 100 | brittle; use MNS/Mohr |
 
-Source: Shigley 11e Tables A-20 to A-24, ASM Handbook. Aluminum and titanium have no true endurance limit: the shaft command's `Se' = 0.5 Sut` is for steels only. For non-ferrous alloys, pass the fatigue strength at the design life instead.
+Source: Shigley 11e Tables A-20 to A-24, ASM Handbook. Aluminum and titanium have no true endurance limit: the shaft command's `Se' = 0.5 Sut` is for steels only. For non-ferrous alloys, pass the fatigue strength at the design life with `--Se-prime` (for example `--Se-prime 97` for 6061-T6 at 5e8 cycles), and flag that the surface factor `ka` was fitted to steels.

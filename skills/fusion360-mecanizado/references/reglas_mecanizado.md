@@ -45,6 +45,8 @@ Valores orientativos. Prevalecen las normas del proyecto y la capacidad real del
 | Precisa | ±0,025 mm | alojamientos y posicionamiento |
 | Muy precisa | menos de ±0,01 mm | suele exigir rectificado; justificarla |
 
-- Tolerancia general por defecto: **ISO 2768-mK**, salvo que el proyecto fije otra.
+- Tolerancia general por defecto, salvo que el proyecto fije otra: **ISO 2768:2026, clase m**, para tamaños, e **ISO 22081** para la geometría, con el valor y los datums indicados en el plano.
+- ISO 2768:2026 no cubre distancias (posición de agujeros, escalones): darles tolerancia propia.
+- ISO 2768-mK remite a dos normas de 1989 ya retiradas. No usarla en planos nuevos; en planos existentes, leerla con esas ediciones.
 - Ajustes eje–agujero según ISO 286. Modelar a la cota nominal; la tolerancia va en el plano.
 - Rugosidad: Ra 3,2 µm en contacto mecanizado normal; Ra 1,6 requiere otra pasada; Ra 0,8 o menor encarece.

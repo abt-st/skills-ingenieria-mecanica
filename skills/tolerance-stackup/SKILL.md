@@ -12,6 +12,7 @@ description: Runs 1-D tolerance stack-ups (worst-case, RSS, Monte Carlo) on a di
 2. **Build the chain CSV** (`scripts/example_chain.csv` shows the format). Rules:
    - Go around the loop in one direction; dimensions pointing the "positive" way are `+1`, the rest `-1`.
    - Enter unequal tolerances as `plus`/`minus` (both positive numbers). The script handles mean shift.
+   - If both deviations have the same sign (ISO 286 fits such as f7), shift the nominal: Ø25 −0.020/−0.041 → nominal 24.980, plus 0, minus 0.021.
    - `dist`: `normal` for controlled processes (set `cpk`), `uniform` for unknown processes or purchased parts with no data.
    - Convert GD&T to ± equivalents first: position Ø0.2 → ±0.1 radial; flatness/parallelism add as their own rows.
 3. **Run:**

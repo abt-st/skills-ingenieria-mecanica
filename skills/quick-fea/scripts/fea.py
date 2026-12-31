@@ -14,6 +14,8 @@ Modal:
 --fix / --load are Python expressions on facet-midpoint coordinates x (shape 3xN),
 evaluated with numpy as np. Use bounding-box planes from the CAD report.
 --force is the TOTAL force vector spread uniformly over the load faces.
+--exclude is the same kind of expression on element centroids. It adds the peak stress
+outside that region; use it only around a justified singularity.
 """
 import argparse
 import json
@@ -58,6 +60,7 @@ def main():
     ap.add_argument("--fix", required=True)
     ap.add_argument("--load")
     ap.add_argument("--force", help="Fx,Fy,Fz total N")
+    ap.add_argument("--exclude", help="region around a singularity, left out of a second peak stress")
     ap.add_argument("--modes", type=int, default=0)
     ap.add_argument("--size", type=float, default=5.0, help="max element size mm")
     ap.add_argument("--p1", action="store_true", help="linear tets (faster, stiffer)")
@@ -71,6 +74,11 @@ def main():
 
     p, t = mesh_step(a.step, a.size)
     m = MeshTet(p, t)
+    centroids = m.p[:, m.t].mean(axis=1)
+    if a.exclude:
+        excluded = eval(a.exclude, {"np": np, "x": centroids})
+        if not excluded.any() or excluded.all():
+            sys.exit(f"--exclude '{a.exclude}' matched {int(excluded.sum())} of {excluded.size} elements; check coordinates")
     elem = ElementVector(ElementTetP1() if a.p1 else ElementTetP2())
     ib = Basis(m, elem)
     lam, mu = lame_parameters(a.E, a.nu)
@@ -122,10 +130,15 @@ def main():
                          "max_disp_mm": float(umag.max()),
                          "max_disp_location": m.p[:, int(np.argmax(umag[:m.p.shape[1]]))].tolist(),
                          "max_von_mises_MPa": float(vm_el.max()),
-                         "p99_von_mises_MPa": float(np.percentile(vm_el, 99)),
-                         "max_vm_element_centroid": m.p[:, m.t[:, int(np.argmax(vm_el))]].mean(axis=1).tolist(),
+                         "max_vm_element_centroid": centroids[:, int(np.argmax(vm_el))].tolist(),
                          "applied_sum_N": applied, "reaction_sum_N": react,
                          "equilibrium_error_pct": float(100 * np.linalg.norm(np.array(react) + F) / max(np.linalg.norm(F), 1e-12))}
+        if a.exclude:
+            kept = np.where(excluded, -np.inf, vm_el)
+            res["static"]["outside_exclude"] = {
+                "exclude": a.exclude, "excluded_elements": int(excluded.sum()),
+                "max_von_mises_MPa": float(kept.max()),
+                "max_vm_element_centroid": centroids[:, int(np.argmax(kept))].tolist()}
         _plot(m, vm_el, umag[:m.p.shape[1]], a.out)
         res["files"] = [a.out + "_vm.png"]
 

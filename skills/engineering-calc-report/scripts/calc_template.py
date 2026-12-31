@@ -45,7 +45,7 @@ check("Bolt shear", tau, Ssy, fos=2.0)
 out = {"inputs": [{"symbol": k, "value": f"{v:~P}", "source": s} for k, (v, s) in INPUTS.items()],
        "steps": steps, "checks": checks}
 json.dump(out, open("calc_steps.json", "w"), indent=2)
-with open("calc_steps.md", "w") as f:
+with open("calc_steps.md", "w", encoding="utf-8") as f:
     for s in steps:
         f.write(f"**{s['symbol']}**: $${s['equation']}$$ = {s['value']} {s['unit']}  _{s['ref']}_\n\n")
     f.write("| Check | Applied | Allowable | FoS | MS | Status |\n|---|---|---|---|---|---|\n")
