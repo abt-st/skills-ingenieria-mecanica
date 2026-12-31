@@ -9,11 +9,15 @@ from unittest import mock
 import me_sizing as m
 
 
-def run(line):
+def report(line):
     out = io.StringIO()
     with mock.patch.object(sys, "argv", ["me_sizing.py", *line.split()]), contextlib.redirect_stdout(out):
         m.main()
-    return json.loads(out.getvalue())["values"]
+    return json.loads(out.getvalue())
+
+
+def run(line):
+    return report(line)["values"]
 
 
 class Bearing(unittest.TestCase):
@@ -48,6 +52,38 @@ class Shaft(unittest.TestCase):
         self.assertEqual(steel_rule["marin"]["Se_prime"], 155)
         self.assertEqual(given["marin"]["Se_prime"], 97)
         self.assertGreater(given["d_required_mm"], 1.1 * steel_rule["d_required_mm"])
+
+    def test_required_diameter_meets_n_in_fatigue_and_yield(self):
+        fatigue = self.BASE + "--Sut 690 --Sy 580 --n 1.5"
+        yielding = "shaft --Tm 120000 --Sut 440 --Sy 370 --n 1.5"  # steady torque only
+        for line, governs in ((fatigue, "d_fatigue_mm"), (yielding, "d_yield_mm")):
+            with self.subTest(governs):
+                r = report(line)
+                self.assertEqual(r["values"]["d_required_mm"], r["values"][governs])
+                self.assertEqual([c["status"] for c in r["checks"]], ["PASS", "PASS"])
+                self.assertAlmostEqual(min(c["value"] for c in r["checks"]), 1.5)
+        # by hand: d = (16 n sqrt(3) T / (pi Sy))^(1/3)
+        self.assertAlmostEqual(run(yielding)["d_yield_mm"], 16.252, places=2)
+
+    def test_chosen_diameter(self):
+        # Shigley example 7-1 (d = 1.1 in, Sut = 105 kpsi, Sy = 82 kpsi) with 11th ed. ka: n_f = 1.52, n_y = 4.48
+        line = ("shaft --d 27.94 --Ma 142360 --Tm 124280 --Kf 1.58 --Kfs 1.39 --Sut 723.95 --Sy 565.37 --n {}")
+        nf, ny = report(line.format(1.5))["checks"]
+        self.assertAlmostEqual(nf["value"], 1.52, delta=0.01)
+        self.assertAlmostEqual(ny["value"], 4.48, delta=0.02)
+        self.assertEqual((nf["status"], ny["status"]), ("PASS", "PASS"))
+        self.assertEqual([c["status"] for c in report(line.format(2))["checks"]], ["FAIL", "PASS"])
+
+
+class Gear(unittest.TestCase):
+    LINE = "gear --module 3 --F 35 --T 50000 --rpm 1200 --Sy 400 --N "
+
+    def test_tooth_count_below_table_is_rejected(self):
+        with self.assertRaisesRegex(SystemExit, "starts at 12 teeth"):
+            run(self.LINE + "11")
+        for N, Y in ((12, 0.245), (23, 0.334), (500, 0.480)):
+            with self.subTest(N=N):
+                self.assertAlmostEqual(run(self.LINE + str(N))["Y"], Y)
 
 
 if __name__ == "__main__":

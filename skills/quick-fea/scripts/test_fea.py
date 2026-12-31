@@ -54,5 +54,17 @@ class PlateWithHole(unittest.TestCase):
                 self.assertIn("--exclude", r.stderr)
 
 
+class Arguments(unittest.TestCase):
+    def test_incomplete_load_case_is_rejected(self):
+        for extra, text in ((["--load", "x[0] > 1"], "must be given together"),
+                            (["--force", "0,0,-1", "--modes", "3"], "must be given together"),
+                            ([], "nothing to solve")):
+            with self.subTest(extra):
+                r = subprocess.run([sys.executable, FEA, "part.step", "--E", "205000", "--fix", "x[0] < 1", *extra],
+                                   capture_output=True, text=True)
+                self.assertEqual(r.returncode, 2)
+                self.assertIn(text, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,6 +1,6 @@
 {
   "name": "ingenieria-mecanica",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "Skills de ingeniería mecánica: modelado en Fusion 360 para mecanizado y estructuras de acero, piezas de catálogo de 3Dfindit, cálculo de elementos de máquinas, elementos finitos, conexiones apernadas, memorias de cálculo, tolerancias, fabricabilidad y revisión de planos.",
   "author": { "name": "abt-st", "url": "https://github.com/abt-st" },
   "repository": "https://github.com/abt-st/skills-ingenieria-mecanica",

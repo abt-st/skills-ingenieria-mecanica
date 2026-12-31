@@ -7,6 +7,7 @@ Input CSV columns: name,nominal,plus,minus,direction[,dist][,cpk]
               same sign, shift the nominal: 25 -0.020/-0.041 -> 24.980,0,0.021
   dist: normal (default) | uniform | triangular
   cpk:  process capability for normal dists (default 1.0 -> tol = 3 sigma)
+  Excel files work as saved: UTF-8 or Windows-1252, and ';' with decimal comma.
 
 Usage:
   python stackup.py chain.csv --lsl 0.1 --usl 0.6 --out stack
@@ -24,22 +25,32 @@ DISTS = ("normal", "uniform", "triangular")
 
 
 def load(path):
+    with open(path, "rb") as f:
+        raw = f.read()
+    try:
+        lines = raw.decode("utf-8-sig").splitlines()
+    except UnicodeDecodeError:
+        lines = raw.decode("cp1252").splitlines()
+    semicolon = bool(lines) and ";" in lines[0]
+
+    def number(s):
+        return float(s.replace(",", ".") if semicolon else s)
+
     rows = []
-    with open(path) as f:
-        for r in csv.DictReader(f):
-            plus, minus = float(r["plus"]), float(r["minus"])
-            if not (plus >= 0 and minus >= 0):
-                sys.exit(f"{r['name']}: plus/minus must be positive numbers. If both deviations have the "
-                         "same sign, shift the nominal (25 -0.020/-0.041 -> 24.980,0,0.021)")
-            dist = (r.get("dist") or "normal").strip().lower()
-            if dist not in DISTS:
-                sys.exit(f"{r['name']}: unknown dist '{dist}'; use {', '.join(DISTS)}")
-            rows.append(dict(
-                name=r["name"], nominal=float(r["nominal"]),
-                plus=plus, minus=minus,
-                direction=float(r["direction"]),
-                dist=dist,
-                cpk=float(r.get("cpk") or 1.0)))
+    for r in csv.DictReader(lines, delimiter=";" if semicolon else ","):
+        plus, minus = number(r["plus"]), number(r["minus"])
+        if not (plus >= 0 and minus >= 0):
+            sys.exit(f"{r['name']}: plus/minus must be positive numbers. If both deviations have the "
+                     "same sign, shift the nominal (25 -0.020/-0.041 -> 24.980,0,0.021)")
+        dist = (r.get("dist") or "normal").strip().lower()
+        if dist not in DISTS:
+            sys.exit(f"{r['name']}: unknown dist '{dist}'; use {', '.join(DISTS)}")
+        rows.append(dict(
+            name=r["name"], nominal=number(r["nominal"]),
+            plus=plus, minus=minus,
+            direction=number(r["direction"]),
+            dist=dist,
+            cpk=number(r.get("cpk") or "1")))
     return rows
 
 

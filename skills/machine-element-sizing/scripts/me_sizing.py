@@ -57,8 +57,6 @@ def check(name, value, target, higher_is_better=True):
 
 
 def interp(table, x):
-    if x <= table[0][0]:
-        return table[0][1]
     for (x0, y0), (x1, y1) in zip(table, table[1:]):
         if x0 <= x <= x1:
             return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
@@ -112,27 +110,37 @@ def marin_Se(Sut, d, surface, reliability, kc=1.0, kd=1.0, Se_prime=None):
 
 
 def shaft(a):
-    d = a.d_guess
-    for _ in range(50):
-        Se, marin = marin_Se(a.Sut, d, a.surface, a.reliability, Se_prime=a.Se_prime)
-        A = math.sqrt(4 * (a.Kf * a.Ma) ** 2 + 3 * (a.Kfs * a.Ta) ** 2)
-        B = math.sqrt(4 * (a.Kf * a.Mm) ** 2 + 3 * (a.Kfs * a.Tm) ** 2)
-        d_new = (16 * a.n / math.pi * (A / Se + B / a.Sut)) ** (1 / 3)
-        if abs(d_new - d) < 1e-4:
-            break
-        d = d_new
-    d = d_new
-    # Yield check, first-cycle (von Mises, max stresses)
-    sig = 32 * a.Kf * (a.Mm + a.Ma) / (math.pi * d ** 3)
-    tau = 16 * a.Kfs * (a.Tm + a.Ta) / (math.pi * d ** 3)
-    vm = math.sqrt(sig ** 2 + 3 * tau ** 2)
-    ny = a.Sy / vm
+    A = math.sqrt(4 * (a.Kf * a.Ma) ** 2 + 3 * (a.Kfs * a.Ta) ** 2)
+    B = math.sqrt(4 * (a.Kf * a.Mm) ** 2 + 3 * (a.Kfs * a.Tm) ** 2)
+    peak = math.sqrt(4 * (a.Kf * (a.Mm + a.Ma)) ** 2 + 3 * (a.Kfs * (a.Tm + a.Ta)) ** 2)
+
+    def strength(d):
+        return marin_Se(a.Sut, d, a.surface, a.reliability, Se_prime=a.Se_prime)
+
+    if a.d is not None:
+        d, sizes = a.d, {"d_checked_mm": a.d}
+    else:
+        d = a.d_guess
+        for _ in range(50):
+            previous, d = d, (16 * a.n / math.pi * (A / strength(d)[0] + B / a.Sut)) ** (1 / 3)
+            if abs(d - previous) < 1e-9:
+                break
+        d_yield = (16 * a.n / math.pi * peak / a.Sy) ** (1 / 3)
+        sizes = {"d_fatigue_mm": d, "d_yield_mm": d_yield}
+        d = sizes["d_required_mm"] = max(d, d_yield)
+    Se, marin = strength(d)
+    section = math.pi * d ** 3 / 16
+    # rounded: at the required diameter one factor equals the target up to float noise
+    nf = round(section / (A / Se + B / a.Sut), 6)
+    ny = round(section * a.Sy / peak, 6)
     return {"inputs": vars(a),
-            "values": {"Se_MPa": Se, "marin": marin, "d_required_mm": d},
-            "checks": [check("Langer first-cycle yield (n_y)", ny, 1.0)],
-            "method": "DE-Goodman (Shigley eq. 7-8), iterating size factor kb on d",
-            "note": "Round d up to a standard size, then re-check Kf/Kfs at the "
-                    "new fillet geometry."}
+            "values": {"Se_MPa": Se, "marin": marin, **sizes},
+            "checks": [check("DE-Goodman fatigue (n_f)", nf, a.n),
+                       check("Langer first-cycle yield (n_y)", ny, a.n)],
+            "method": "DE-Goodman (Shigley eq. 7-8), iterating size factor kb on d; "
+                      "first-cycle yield with von Mises peak stress",
+            "note": "Round d up to a standard size, then re-run with --d and the "
+                    "Kf/Kfs of the new fillet geometry."}
 
 
 # ---------------------------------------------------------------- bearing
@@ -211,6 +219,9 @@ def weld(a):
 
 # ---------------------------------------------------------------- gear
 def gear(a):
+    if a.N < LEWIS_Y_20DEG[0][0]:
+        sys.exit(f"--N {a.N}: the Lewis table starts at {LEWIS_Y_20DEG[0][0]} teeth. Fewer teeth are undercut "
+                 "at 20 deg full depth and need profile shift; use ISO 6336 / AGMA 2001")
     d = a.module * a.N
     Wt = 2 * a.T / d
     V = math.pi * d * a.rpm / 60000  # m/s
@@ -260,7 +271,8 @@ def main():
                         "non-ferrous alloys (default: 0.5*Sut, steels only)")
     s.add_argument("--surface", default="machined", choices=SURFACE_FACTOR)
     s.add_argument("--reliability", type=float, default=0.99, choices=RELIABILITY_KE)
-    s.add_argument("--n", type=float, default=1.5)
+    s.add_argument("--n", type=float, default=1.5, help="design factor, for fatigue and yield")
+    s.add_argument("--d", type=float, help="check this diameter (mm) instead of sizing")
     s.add_argument("--d-guess", dest="d_guess", type=float, default=25.0)
     s.set_defaults(fn=shaft)
 

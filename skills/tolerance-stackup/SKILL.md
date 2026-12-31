@@ -9,7 +9,7 @@ description: Runs 1-D tolerance stack-ups (worst-case, RSS, Monte Carlo) on a di
 
 1. **Define the gap.** Name the gap being studied and its spec (LSL / USL). Draw the loop in text:
    `Housing face → bore bottom (+) → bearing (−) → spacer (−) → gear hub (−) → gap`.
-2. **Build the chain CSV** (`scripts/example_chain.csv` shows the format). Rules:
+2. **Build the chain CSV** (`scripts/example_chain.csv` shows the format; a CSV saved by Excel with `;` and decimal comma also works). Rules:
    - Go around the loop in one direction; dimensions pointing the "positive" way are `+1`, the rest `-1`.
    - Enter unequal tolerances as `plus`/`minus` (both positive numbers). The script handles mean shift.
    - If both deviations have the same sign (ISO 286 fits such as f7), shift the nominal: Ø25 −0.020/−0.041 → nominal 24.980, plus 0, minus 0.021.

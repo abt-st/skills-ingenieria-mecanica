@@ -65,9 +65,13 @@ Los valores son orientativos. Los resultados no reemplazan las normas aplicables
 MIT. Cada carpeta de `skills/` incluye los avisos de sus autores.
 
 - [BaratiLab/mechanical-engineering-skills](https://github.com/BaratiLab/mechanical-engineering-skills): seis skills y parte de las reglas de mecanizado. `dfm-review` se incluye sin cambios; las otras cinco tienen estas correcciones:
-  - `quick-fea`: el margen usa la tensión máxima convergida, no el percentil 99; `--exclude` aparta una singularidad justificada.
-  - `machine-element-sizing`: la carga axial en rodamientos exige `--X` y `--Y`; `--Se-prime` para ejes no ferrosos; factores de acabado superficial de Shigley, 11.ª edición.
-  - `tolerance-stackup`: rechaza desviaciones negativas y distribuciones desconocidas.
+  - `quick-fea`: el margen usa la tensión máxima convergida, no el percentil 99; `--exclude` aparta una singularidad justificada; rechaza un caso de carga incompleto.
+  - `machine-element-sizing`:
+    - Rodamientos: la carga axial exige `--X` y `--Y`.
+    - Ejes: el factor `--n` se aplica también a la fluencia; `--d` verifica un diámetro elegido; `--Se-prime` para no ferrosos; acabado superficial según Shigley, 11.ª edición.
+    - Engranajes: rechaza menos de 12 dientes.
+  - `tolerance-stackup`: rechaza desviaciones negativas y distribuciones desconocidas; lee los CSV de Excel en español.
   - `engineering-calc-report`: escribe la memoria en UTF-8 también en Windows.
+  - `quick-fea` y `engineering-calc-report` ya no citan skills que no están en este paquete.
   - `drawing-gdt-review`: tolerancias generales según ISO 2768:2026 e ISO 22081.
 - [marullialessandro-svg/fusion360-skill-italiano](https://github.com/marullialessandro-svg/fusion360-skill-italiano) y [rahayesj/ClaudeFusion360MCP](https://github.com/rahayesj/ClaudeFusion360MCP): base de `fusion360-mecanizado`.

@@ -6,7 +6,7 @@ description: Turns engineering calculations, scripts, or notes into a formal, ch
 # Engineering Calculation Report
 
 ## Workflow
-1. **Collect the calculations.** Gather them from the conversation, attached scripts or spreadsheets, or outputs of other skills (`machine-element-sizing`, `quick-fea`, `thermal-fluids-calc`). Re-run every number in code. Never copy a figure without recomputing it.
+1. **Collect the calculations.** Gather them from the conversation, attached scripts or spreadsheets, or outputs of other skills (`machine-element-sizing`, `quick-fea`, `conexiones-apernadas`, `tolerance-stackup`). Re-run every number in code. Never copy a figure without recomputing it.
 2. **Unit-check** everything with `pint`, using `scripts/calc_template.py` as the pattern. Each equation's result should carry units, and the script fails on any dimensional mismatch.
 3. **Write the report** in this structure (see `references/report_structure.md`):
    1. Header block: title, document number, revision, project, author, checker (blank), date

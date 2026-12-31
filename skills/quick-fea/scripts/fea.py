@@ -66,6 +66,10 @@ def main():
     ap.add_argument("--p1", action="store_true", help="linear tets (faster, stiffer)")
     ap.add_argument("--out", default="fea")
     a = ap.parse_args()
+    if bool(a.load) != bool(a.force):
+        ap.error("--load and --force must be given together")
+    if not a.load and not a.modes:
+        ap.error("nothing to solve: give --load and --force, or --modes")
 
     from skfem import (Basis, BilinearForm, ElementTetP1, ElementTetP2, ElementVector,
                        FacetBasis, Functional, LinearForm, MeshTet, asm, condense, solve)
@@ -93,7 +97,7 @@ def main():
                     "element": "P1" if a.p1 else "P2", "size_mm": a.size, "dofs": int(ib.N)},
            "bc": {"fixed_facets": int(fixed_facets.size)}}
 
-    if a.load and a.force:
+    if a.load:
         lf = m.facets_satisfying(lambda x: eval(a.load, {"np": np, "x": x}), boundaries_only=True)
         if lf.size == 0:
             sys.exit(f"--load '{a.load}' matched no boundary facets")

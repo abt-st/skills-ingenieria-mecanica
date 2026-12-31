@@ -6,12 +6,16 @@ import unittest
 import stackup
 
 
-def load(*rows):
+def load_bytes(data):
     with tempfile.TemporaryDirectory() as t:
         path = os.path.join(t, "chain.csv")
-        with open(path, "w") as f:
-            f.write("\n".join(("name,nominal,plus,minus,direction,dist", *rows)))
+        with open(path, "wb") as f:
+            f.write(data)
         return stackup.load(path)
+
+
+def load(*rows):
+    return load_bytes("\n".join(("name,nominal,plus,minus,direction,dist", *rows)).encode())
 
 
 class Stackup(unittest.TestCase):
@@ -27,6 +31,15 @@ class Stackup(unittest.TestCase):
         self.assertAlmostEqual(res["worst_case"]["min"], 0.020)
         self.assertAlmostEqual(res["worst_case"]["max"], 0.062)
         self.assertEqual(res["spec"]["mc_reject_rate"], 0)
+
+    def test_excel_formats(self):
+        comma = "name,nominal,plus,minus,direction,dist,cpk\r\nTamaño,10.5,0.1,0.2,-1,normal,1.33\r\n"
+        semicolon = "name;nominal;plus;minus;direction;dist;cpk\r\nTamaño;10,5;0,1;0,2;-1;normal;1,33\r\n"
+        want = [dict(name="Tamaño", nominal=10.5, plus=0.1, minus=0.2, direction=-1, dist="normal", cpk=1.33)]
+        for text in (comma, semicolon):
+            for encoding in ("utf-8", "utf-8-sig", "cp1252"):
+                with self.subTest(text[4], encoding=encoding):
+                    self.assertEqual(load_bytes(text.encode(encoding)), want)
 
     def test_distribution_name(self):
         with self.assertRaisesRegex(SystemExit, "unknown dist 'uniforme'"):

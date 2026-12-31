@@ -8,7 +8,7 @@ description: Runs quick linear-static and modal finite-element analysis on a STE
 Setup: `pip install gmsh scikit-fem matplotlib`. On headless Linux, gmsh also needs `apt-get install libglu1-mesa libxcursor1 libxinerama1 libxft2`. Units: mm, N, MPa, t/mm³.
 
 ## Workflow
-1. **Geometry.** Use the user's STEP, or build one with the `parametric-part-cad` skill. Remove cosmetic features (logos, small chamfers) that don't carry load. Note the bounding box; you'll use it to pick boundary faces.
+1. **Geometry.** Use the user's STEP, or model the part (for example with the `fusion360-mecanizado` skill, or CadQuery) and export a STEP. Remove cosmetic features (logos, small chamfers) that don't carry load. Note the bounding box; you'll use it to pick boundary faces.
 2. **Write down the idealization** before you solve: the material (E, ν, ρ, σy), which faces are fixed, which faces carry the load, the load magnitude and direction, and what is being neglected (contact, preload, plasticity, large deflection).
 3. **Hand calculation first.** Estimate the answer with a closed form: beam bending σ = Mc/I, δ = FL³/3EI, Lamé thick cylinder, plate formulas (`references/hand_calcs.md`). This is the sanity anchor.
 4. **Solve:**

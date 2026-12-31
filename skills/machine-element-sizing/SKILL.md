@@ -26,7 +26,7 @@ All numbers come from `scripts/me_sizing.py`. Do not do sizing arithmetic in you
    python scripts/me_sizing.py weld    --F 30000 --h 6 --L 200 --electrode E70
    python scripts/me_sizing.py gear    --module 3 --N 20 --F 35 --T 150000 --rpm 1200 --Sy 400
    ```
-4. **Iterate** until every check is `PASS`: change size/grade/material, re-run. For shafts, round up to a standard diameter and re-run with updated Kf.
+4. **Iterate** until every check is `PASS`: change size/grade/material, re-run. For shafts, round up to a standard diameter and re-run with `--d <diameter>` and updated Kf; `--n` applies to fatigue and yield.
 5. **Sanity check** one result by a one-line hand estimate (e.g. τ ≈ 16T/πd³) and confirm it agrees within ~20%.
 6. **Report** in the format below.
 
